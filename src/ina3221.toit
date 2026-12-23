@@ -133,7 +133,7 @@ class Ina3221:
   static CONF-CH2-ENABLE-MASK_ ::= 0b00100000_00000000
   static CONF-CH3-ENABLE-MASK_ ::= 0b00010000_00000000
   static CONF-AVERAGE-MASK_    ::= 0b00001110_00000000
-  static CONF-BUSVC-MASK_      ::= 0b00000011_10000000
+  static CONF-BUSVC-MASK_      ::= 0b00000001_11000000
   static CONF-SHUNTVC-MASK_    ::= 0b00000000_00111000
   static CONF-MODE-MASK_       ::= 0b00000000_00000111
 
@@ -315,6 +315,7 @@ class Ina3221:
   set-critical-alert-threshold --current/float --channel/int -> none:
     assert: 1 <= channel <= 3
     threshold-value/int := (current / current-LSB_[channel]).round
+    threshold-value = clamp-value_ threshold-value --lower=0 --upper=4095
     write-register_ (REG-CRITICAL-ALERT-LIMIT-CH1_ + ((channel - 1) * 2)) threshold-value --mask=ALERT-LIMIT-MASK_
     //logger_.info "set-critical-alert-threshold: current=$(%0.3f current) [volts: $(%0.3f get-critical-alert-threshold --voltage --channel=channel)]"
 
